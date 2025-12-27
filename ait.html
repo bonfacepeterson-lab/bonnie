@@ -1,0 +1,1174 @@
+  <!-- Welcome Modal -->
+  <div class="modal-bg" id="welcomeModalBg" style="display:none;align-items:center;justify-content:center;">
+    <div class="modal" style="max-width:340px;text-align:center;">
+      <img id="welcomePic" src="" alt="Welcome profile" style="width:64px;height:64px;border-radius:50%;border:2px solid #febb02;object-fit:cover;margin-bottom:12px;">
+      <h3 id="welcomeTitle" style="margin-bottom:8px;">Welcome!</h3>
+      <div id="welcomeMsg" style="font-size:1.08em;color:#003580;margin-bottom:18px;"></div>
+      <button onclick="closeWelcomeModal()" style="background:#003580;color:#fff;font-weight:700;border:none;border-radius:7px;padding:10px 0;width:100%;font-size:1.08em;cursor:pointer;">Continue</button>
+    </div>
+  </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stay2 - Vacation Rentals Kenya</title>
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+<style>
+        .password-row { position: relative; display: flex; align-items: center; }
+        .toggle-password {
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          background: none;
+          border: none;
+          color: #003580;
+          font-size: 1.1em;
+          cursor: pointer;
+          padding: 0 4px;
+        }
+        .password-strength {
+          margin-top: 2px;t
+          font-size: 0.95em;
+          font-weight: 500;
+          color: #888;
+          height: 18px;
+        }
+        .password-strength.weak { color: #e74c3c; }
+        .password-strength.medium { color: #f39c12; }
+        .password-strength.strong { color: #27ae60; }
+      .modal {
+        border-top: 5px solid #003580;
+        /* ...existing code... */
+      }
+      .modal-google {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #fff;
+        border: 1.5px solid #d4d4d4;
+        border-radius: 7px;
+        padding: 9px 0;
+        font-size: 1.08em;
+        font-weight: 600;
+        color: #222;
+        cursor: pointer;
+        margin-bottom: 16px;
+        transition: border 0.18s, box-shadow 0.18s;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      }
+      .modal-google:hover {
+        border-color: #003580;
+        box-shadow: 0 2px 10px rgba(0,53,128,0.08);
+      }
+      .modal-google img {
+        width: 22px; height: 22px;
+        margin-right: 6px;
+      }
+      .modal-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: #888;
+        font-size: 0.98em;
+        margin: 10px 0 8px 0;
+        gap: 10px;
+      }
+      .modal-divider span {
+        flex: none;
+        padding: 0 8px;
+        background: #fff;
+        z-index: 1;
+      }
+      .modal-divider:before, .modal-divider:after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e0e0e0;
+        margin: 0 2px;
+      }
+      .modal-switch {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.98em;
+        color: #003580;
+        cursor: pointer;
+        text-decoration: underline;
+        background: none;
+        border: none;
+        padding: 0;
+        font-weight: 500;
+        transition: color 0.15s;
+      }
+      .modal-switch:hover {
+        color: #febb02;
+      }
+    /* Modal background and centering */
+    .modal-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 32px 28px 24px 28px;
+      min-width: 320px;
+      max-width: 90vw;
+      width: 100%;
+      position: relative;
+      animation: modalIn 0.22s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes modalIn {
+      from { transform: translateY(40px) scale(0.98); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 2em;
+      color: #003580;
+      cursor: pointer;
+      transition: color 0.15s;
+      z-index: 1;
+    }
+    .modal-close:hover {
+      color: #febb02;
+    }
+    .modal h3 {
+      margin-top: 0;
+      font-size: 1.35em;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+      color: #003580;
+      text-align: center;
+    }
+    .modal form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal label {
+      font-size: 1em;
+      color: #003580;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .modal input[type="text"],
+    .modal input[type="email"],
+    .modal input[type="password"] {
+      padding: 9px 12px;
+      border: 1.5px solid #d4d4d4;
+      border-radius: 7px;
+      font-size: 1em;
+      outline: none;
+      transition: border 0.18s;
+      background: #f8fafd;
+    }
+    .modal input:focus {
+      border-color: #003580;
+      background: #fff;
+    }
+    .modal button[type="submit"] {
+      margin-top: 10px;
+      background: #003580;
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 0;
+      font-size: 1.08em;
+      cursor: pointer;
+      transition: background 0.18s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .modal button[type="submit"]:hover {
+      background: #febb02;
+      color: #003580;
+    }
+    @media (max-width: 500px) {
+      .modal { padding: 18px 6vw 16px 6vw; min-width: 0; }
+    }
+  :root {
+    --primary-blue: #003580;
+    --secondary-blue: #0071c2;
+    --accent-yellow: #febb02;
+    --card-radius: 16px;
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Stay2 - Kenya Vacation Rentals</title>
+      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+      <style>
+        :root {
+          --primary: #003580;
+          --secondary: #0071c2;
+          --accent: #febb02;
+          --bg: #f5f7fa;
+          --card: #fff;
+          --radius: 18px;
+          --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        body {
+          font-family: 'Montserrat', Arial, sans-serif;
+          background: var(--bg);
+          margin: 0; padding: 0;
+          min-height: 100vh;
+        }
+        .header {
+          background: var(--primary);
+          color: #fff;
+          padding: 32px 0 24px 0;
+          text-align: center;
+          letter-spacing: 2px;
+          font-size: 2.2em;
+          font-weight: 700;
+          box-shadow: 0 2px 8px #00358022;
+        }
+        .search-bar {
+          display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+          background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+          max-width: 700px; margin: -30px auto 30px auto; padding: 18px 16px;
+          position: relative; z-index: 2;
+        }
+        .search-bar input, .search-bar select {
+          border: 1px solid #b3d8ff; border-radius: 8px; padding: 12px; font-size: 1em; min-width: 120px;
+        }
+        .search-bar button {
+          background: var(--secondary); color: #fff; border: none; border-radius: 8px; padding: 12px 28px; font-weight: bold; cursor: pointer;
+          transition: background 0.2s;
+        }
+        .search-bar button:hover { background: var(--primary); }
+        .main-content { max-width: 900px; margin: 0 auto; padding: 0 10px; }
+        .listing-grid {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px;
+          margin-top: 30px;
+        }
+        .listing-card {
+          background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+          overflow: hidden; display: flex; flex-direction: column; position: relative;
+          transition: transform 0.12s;
+        }
+        .listing-card:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 4px 24px #00358022; }
+        .listing-img {
+          width: 100%; height: 180px; object-fit: cover; background: #eee;
+        }
+        .listing-info { padding: 18px 16px 12px 16px; flex: 1; }
+        .listing-title { font-size: 1.1em; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .listing-city { color: #555; font-size: 0.98em; margin-bottom: 8px; }
+        .listing-price {
+          background: var(--accent); color: var(--primary); font-weight: bold; padding: 6px 16px; border-radius: 16px;
+          position: absolute; top: 16px; right: 16px; font-size: 1.1em; box-shadow: 0 1px 4px #0001;
+        }
+        .listing-fav {
+          position: absolute; top: 16px; left: 16px; background: #fff; border: none; border-radius: 50%; width: 38px; height: 38px;
+          display: flex; align-items: center; justify-content: center; font-size: 1.3em; color: #e74c3c; cursor: pointer; box-shadow: 0 1px 4px #0002;
+          transition: background 0.2s;
+        }
+        .listing-fav.fav { color: #fff; background: #e74c3c; }
+        .listing-tags { margin-bottom: 8px; }
+        .tag {
+          display: inline-block; background: var(--secondary); color: #fff; font-size: 0.85em; border-radius: 8px; padding: 2px 10px; margin-right: 6px;
+        }
+        .listing-card button.book-btn {
+          background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: bold; margin: 12px 16px 16px 16px; cursor: pointer;
+          transition: background 0.2s;
+        }
+        .listing-card button.book-btn:hover { background: var(--secondary); }
+        .modal-bg {
+          display: none; position: fixed; z-index: 2000; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,53,128,0.18); align-items: center; justify-content: center;
+        }
+        .modal-bg.active { display: flex; }
+        .modal {
+          background: #fff; border-radius: 20px; box-shadow: 0 4px 32px #00358044; padding: 32px 24px; max-width: 95vw; width: 350px; position: relative;
+          animation: modalIn 0.2s;
+        }
+        @keyframes modalIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-close {
+          position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 1.5em; color: var(--primary); cursor: pointer;
+        }
+        .modal label { font-weight: bold; margin-top: 8px; display: block; }
+        .modal input, .modal select { width: 100%; margin-bottom: 10px; border-radius: 8px; border: 1px solid #b3d8ff; padding: 10px; font-size: 1em; }
+        .modal .modal-price { margin: 10px 0 0 0; font-weight: bold; color: var(--secondary); }
+        .modal button[type=submit] { background: var(--accent); color: var(--primary); border: none; border-radius: 8px; padding: 12px; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer; }
+        .modal button[type=submit]:hover { background: var(--secondary); color: #fff; }
+        @media (max-width: 800px) {
+          .main-content { padding: 0 2vw; }
+          .listing-grid { grid-template-columns: 1fr; }
+        }
+      </style>
+    </head>
+    <body>
+      <!-- Booking.com-style Header -->
+      <header style="background:#003580;box-shadow:0 2px 8px #00358022;display:flex;align-items:center;justify-content:space-between;padding:0 0 0 0;min-height:64px;">
+        <div style="display:flex;align-items:center;gap:18px;padding-left:32px;">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <svg width="160" height="40" viewBox="0 0 160 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;">
+              <rect x="0" y="0" width="40" height="40" rx="12" fill="#003580"/>
+              <path d="M12 28V12h4.5c2.5 0 4.5 2 4.5 4.5s-2 4.5-4.5 4.5H12m7 7V12" stroke="#febb02" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="28" cy="28" r="4" fill="#febb02"/>
+              <text x="48" y="28" font-family="Montserrat,Arial,sans-serif" font-size="22" font-weight="bold" fill="#003580">Stay2</text>
+              <text x="110" y="28" font-family="Montserrat,Arial,sans-serif" font-size="13" font-weight="bold" fill="#febb02">Kenya</text>
+            </svg>
+          </span>
+          <nav id="mainNav" style="display:flex;gap:18px;">
+            <!-- Only one nav option needed -->
+            <span style="color:#fff;text-decoration:none;font-weight:600;font-size:1.1em;opacity:0.92;">List your property</span>
+          </nav>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding-right:32px;">
+            <div id="authBtns" style="display:flex;gap:10px;">
+              <button onclick="openRegisterModal()" style="background:#febb02;color:#003580;font-weight:700;border:none;border-radius:6px;padding:8px 22px;font-size:1em;cursor:pointer;">Register</button>
+              <button onclick="openSignInModal()" style="background:#fff;color:#003580;font-weight:700;border:none;border-radius:6px;padding:8px 22px;font-size:1em;cursor:pointer;">Sign in</button>
+            </div>
+            <div id="profileBox" style="display:none;align-items:center;gap:8px;position:relative;">
+              <img id="profilePic" src="" alt="Profile" style="width:38px;height:38px;border-radius:50%;border:1.5px solid #d4d4d4;object-fit:cover;background:#f8fafd;">
+              <span id="profileName" style="font-weight:600;color:#003580;"></span>
+              <button id="profileDropdownBtn" onclick="toggleProfileDropdown()" style="background:none;border:none;font-size:1.2em;color:#003580;cursor:pointer;">&#9660;</button>
+              <div id="profileDropdown" style="display:none;position:absolute;top:48px;right:0;background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.13);padding:10px 0;min-width:120px;z-index:100;">
+                <button onclick="signOut()" style="background:none;border:none;width:100%;text-align:left;padding:8px 18px;font-size:1em;color:#003580;cursor:pointer;">Sign out</button>
+              </div>
+            </div>
+          <!-- Register Modal -->
+          <div class="modal-bg" id="registerModalBg" style="display:none;align-items:center;justify-content:center;">
+            <div class="modal">
+              <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+              <h3 style="color:var(--primary);margin-bottom:10px;">Create your account</h3>
+              <button class="modal-google" type="button" onclick="alert('Google sign-in is a demo only.')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google logo">Continue with Google
+              </button>
+              <div class="modal-divider"><span>or use your email</span></div>
+              <form id="registerForm" onsubmit="submitRegister(event)">
+                <div id="registerStep1">
+                  <label for="registerPic">Profile picture</label>
+                  <input type="file" id="registerPic" accept="image/*" onchange="previewProfilePic(event)">
+                  <div id="registerPicPreview" style="display:none;margin-bottom:6px;text-align:center;">
+                    <img id="registerPicImg" src="" alt="Profile preview" style="max-width:70px;max-height:70px;border-radius:50%;border:1.5px solid #d4d4d4;object-fit:cover;">
+                  </div>
+                  <label for="registerFirstName">First name</label>
+                  <input type="text" id="registerFirstName" required>
+                  <label for="registerSecondName">Second name</label>
+                  <input type="text" id="registerSecondName" required>
+                  <label for="registerId">ID number</label>
+                  <input type="text" id="registerId" required pattern="[0-9]{6,}" maxlength="12">
+                  <label for="registerDob">Date of birth</label>
+                  <input type="date" id="registerDob" required>
+                  <label for="registerEmail">Email</label>
+                  <input type="email" id="registerEmail" required>
+                  <label for="registerPhone">Phone Number</label>
+                  <input type="tel" id="registerPhone" required pattern="[0-9]{7,15}" placeholder="07XXXXXXXX">
+                  <button type="button" style="margin-top:10px;background:#003580;color:#fff;font-weight:700;border:none;border-radius:8px;padding:10px 0;font-size:1.08em;cursor:pointer;width:100%;" onclick="goToRegisterStep2()">Continue</button>
+                </div>
+                <div id="registerStep2" style="display:none;">
+                  <label for="registerPassword">Password</label>
+                  <div class="password-row">
+                    <input type="password" id="registerPassword" required minlength="8" autocomplete="new-password" oninput="updatePasswordStrength()">
+                    <button type="button" class="toggle-password" tabindex="-1" onclick="togglePassword('registerPassword', this)">&#128065;</button>
+                  </div>
+                  <div id="registerPasswordStrength" class="password-strength"></div>
+                  <ul id="registerPasswordReqs" style="font-size:0.95em;color:#888;margin:0 0 8px 0;padding-left:18px;list-style:disc;">
+                    <li id="pwLen" style="color:#888;">At least 8 characters</li>
+                    <li id="pwUpper" style="color:#888;">One uppercase letter</li>
+                    <li id="pwLower" style="color:#888;">One lowercase letter</li>
+                    <li id="pwNum" style="color:#888;">One number</li>
+                    <li id="pwSpec" style="color:#888;">One special character</li>
+                  </ul>
+                  <button type="submit">Register</button>
+                  <button type="button" style="margin-top:8px;background:#eee;color:#003580;font-weight:600;border:none;border-radius:8px;padding:8px 0;font-size:1em;cursor:pointer;width:100%;" onclick="backToRegisterStep1()">Back</button>
+                </div>
+              </form>
+              <button class="modal-switch" type="button" onclick="switchToSignIn()">Already have an account? Sign in</button>
+            </div>
+          </div>
+          <!-- Sign In Modal -->
+          <div class="modal-bg" id="signInModalBg" style="display:none;align-items:center;justify-content:center;">
+            <div class="modal">
+              <button class="modal-close" onclick="closeSignInModal()">&times;</button>
+              <h3 style="color:var(--primary);margin-bottom:10px;">Sign in to your account</h3>
+              <button class="modal-google" type="button" onclick="alert('Google sign-in is a demo only.')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google logo">Continue with Google
+              </button>
+              <div class="modal-divider"><span>or use your email</span></div>
+              <form id="signInForm" onsubmit="submitSignIn(event)">
+                <label for="signInEmail">Email</label>
+                <input type="email" id="signInEmail" required>
+                <label for="signInPassword">Password</label>
+                <div class="password-row">
+                  <input type="password" id="signInPassword" required minlength="8" autocomplete="current-password">
+                  <button type="button" class="toggle-password" tabindex="-1" onclick="togglePassword('signInPassword', this)">&#128065;</button>
+                </div>
+                <button type="submit">Sign in</button>
+              </form>
+              <button class="modal-switch" type="button" onclick="switchToRegister()">Don't have an account? Register</button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- Hero Search Section -->
+      <section id="heroSection" style="background:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+        <div style="background:rgba(0,53,128,0.82);padding:38px 18px 32px 18px;border-radius:0 0 32px 32px;box-shadow:0 4px 32px #00358044;width:100vw;max-width:900px;text-align:center;">
+          <h1 style="color:#fff;font-size:2.3em;font-weight:800;letter-spacing:1px;margin-bottom:10px;">Find your next stay</h1>
+          <p style="color:#febb02;font-size:1.2em;margin-bottom:24px;">Search deals on hotels, homes, and much more...</p>
+          <form class="search-bar" id="searchBar" onsubmit="searchListings(event)" style="margin:0 auto;max-width:700px;">
+            <input type="text" id="searchCity" placeholder="Where are you going? (City)" required>
+            <input type="date" id="searchCheckin" required>
+            <input type="date" id="searchCheckout" required>
+            <select id="searchGuests" required>
+              <option value="1">1 Guest</option>
+              <option value="2">2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5 Guests</option>
+              <option value="6">6 Guests</option>
+            </select>
+            <button type="submit">Search</button>
+          </form>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=200&q=80" alt="Hero Background House" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=200&q=80" alt="House 2" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=200&q=80" alt="House 3" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=200&q=80" alt="House 4" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=200&q=80" alt="House 5" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=200&q=80" alt="House 6" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=200&q=80" alt="House 7" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+            <img src="https://images.unsplash.com/photo-1519974719765-e6559eac2575?auto=format&fit=crop&w=200&q=80" alt="House 8" style="width:60px;height:60px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #0002;">
+          </div>
+        </div>
+      </section>
+      <div style="display:flex;justify-content:flex-end;max-width:900px;margin:18px auto 0 auto;padding:0 10px;">
+        <button onclick="alert('Map feature coming soon!')" style="background:#0071c2;color:#fff;font-weight:600;border:none;border-radius:8px;padding:10px 24px;font-size:1em;box-shadow:0 2px 8px #00358022;cursor:pointer;">Show Map</button>
+      </div>
+      <div class="main-content">
+        <section style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 80px 0;min-height:320px;">
+          <h2 style="color:#003580;font-size:2em;font-weight:800;margin-bottom:18px;">List your property on Stay2 Kenya</h2>
+          <p style="color:#333;font-size:1.15em;max-width:420px;text-align:center;margin-bottom:32px;">Become a host and reach thousands of travelers looking for a place to stay in Kenya. Click below to get started!</p>
+          <button onclick="showOwnerPage()" style="background:#febb02;color:#003580;font-weight:700;border:none;border-radius:10px;padding:16px 38px;font-size:1.2em;box-shadow:0 2px 12px #00358022;cursor:pointer;">List your property</button>
+              <div id="ownerPage" style="display:none;max-width:600px;margin:40px auto 60px auto;padding:32px 24px;background:#fff;border-radius:18px;box-shadow:0 4px 32px #00358022;">
+                        <div id="ownerProfileBox" style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+                          <img id="ownerProfilePic" src="" alt="Owner profile" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #d4d4d4;object-fit:cover;background:#f8fafd;">
+                          <span id="ownerProfileName" style="font-weight:600;color:#003580;font-size:1.1em;"></span>
+                        </div>
+                <h2 style="color:#003580;font-size:2em;font-weight:800;margin-bottom:18px;text-align:center;">List Your Property</h2>
+                <form id="ownerForm" onsubmit="submitOwnerListing(event)">
+                  <label for="ownerTitle">Property Title</label>
+                  <input type="text" id="ownerTitle" required placeholder="e.g. Cozy Nairobi Apartment">
+                  <label for="ownerDesc">Description</label>
+                  <textarea id="ownerDesc" required placeholder="Describe your property" style="min-height:60px;"></textarea>
+                  <label for="ownerImage">Image</label>
+                  <input type="file" id="ownerImage" accept="image/*" required onchange="previewOwnerImage(event)">
+                  <div id="ownerImagePreview" style="display:none;margin-bottom:10px;text-align:center;">
+                    <img id="ownerImageImg" src="" alt="Preview" style="max-width:120px;max-height:90px;border-radius:10px;object-fit:cover;">
+                  </div>
+                  <label>Location</label>
+                  <div id="ownerMap" style="width:100%;height:220px;border-radius:12px;margin-bottom:10px;"></div>
+                  <input type="hidden" id="ownerLat">
+                  <input type="hidden" id="ownerLng">
+                  <label for="ownerPayment">Payment Method</label>
+                  <select id="ownerPayment" required>
+                    <option value="">Select payment method</option>
+                    <option value="M-Pesa">M-Pesa</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                  </select>
+                  <button type="submit" style="margin-top:12px;background:#003580;color:#fff;font-weight:700;border:none;border-radius:8px;padding:12px 0;font-size:1.1em;cursor:pointer;width:100%;">Submit Listing</button>
+                  <button type="button" onclick="hideOwnerPage()" style="margin-top:10px;background:#eee;color:#003580;font-weight:600;border:none;border-radius:8px;padding:10px 0;font-size:1em;cursor:pointer;width:100%;">Cancel</button>
+                </form>
+              </div>
+        </section>
+      </div>
+      <div class="modal-bg" id="modalBg">
+        <div class="modal">
+          <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+          <h3 id="modalTitle" style="color:var(--primary);margin-bottom:10px;">Book Listing</h3>
+          <form id="bookingForm" onsubmit="submitBooking(event)">
+            <label for="modalName">Your Name</label>
+            <input type="text" id="modalName" required>
+            <label for="modalCheckin">Check-in</label>
+            <input type="date" id="modalCheckin" required>
+            <label for="modalCheckout">Check-out</label>
+            <input type="date" id="modalCheckout" required>
+            <label for="modalGuests">Guests</label>
+            <select id="modalGuests" required>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <div id="modalPrice" class="modal-price"></div>
+            <button type="submit">Confirm Booking</button>
+          </form>
+        </div>
+      </div>
+      <footer style="background:#003580;color:#fff;text-align:center;padding:24px 0 12px 0;margin-top:40px;font-size:1em;letter-spacing:1px;">
+        <div style="margin-bottom:8px;">
+          <a href="#" style="color:#febb02;text-decoration:none;margin:0 12px;">About</a>
+          <a href="#" style="color:#febb02;text-decoration:none;margin:0 12px;">Contact</a>
+          <a href="#" style="color:#febb02;text-decoration:none;margin:0 12px;">Terms</a>
+          <a href="#" style="color:#febb02;text-decoration:none;margin:0 12px;">Privacy</a>
+        </div>
+        <div>&copy; 2025 Stay2 Kenya. Inspired by Booking.com.</div>
+      </footer>
+      <div class="header">Stay2 Kenya</div>
+      <div class="main-content">
+        <div id="listingGrid" class="listing-grid"></div>
+      </div>
+      <script>
+        // --- DEMO LISTINGS DATA ---
+        // --- OWNER LISTINGS DATA ---
+        // Listings are now loaded from localStorage (owner uploads only)
+        let listings = [];
+
+        // --- RENDER LISTINGS ---
+        function renderListings(filteredListings) {
+          const grid = document.getElementById('listingGrid');
+          grid.innerHTML = '';
+          // Load listings from localStorage
+          let stored = localStorage.getItem('ownerListings');
+          listings = stored ? JSON.parse(stored) : [];
+          let toShow = Array.isArray(filteredListings) ? filteredListings : listings;
+          if (toShow.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#888;font-size:1.2em;padding:40px 0;">No properties found for your search.</div>';
+            return;
+          }
+          toShow.forEach(listing => {
+            const card = document.createElement('div');
+            card.className = 'listing-card';
+            card.innerHTML = `
+              <img class="listing-img" src="${listing.image}" alt="${listing.title}">
+              <div class="listing-info">
+                <div class="listing-title">${listing.title}</div>
+                <div class="listing-city">${listing.city}</div>
+                <div class="listing-price">Ksh ${listing.price} / night</div>
+                <div style="margin-bottom:8px;color:#444;font-size:0.98em;">${listing.desc}</div>
+                <div style="margin-bottom:8px;font-size:0.97em;color:#0071c2;">Payment: <b>${listing.paymentMethod || 'N/A'}</b></div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                  <img src="${listing.ownerPic}" alt="Owner" style="width:28px;height:28px;border-radius:50%;border:1px solid #febb02;object-fit:cover;">
+                  <span style="font-size:0.98em;color:#003580;font-weight:600;">${listing.ownerName}</span>
+                </div>
+                <button class="book-btn" onclick="openBookingModal(${listing.id})">Book</button>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+        }
+
+        // --- BOOKING MODAL LOGIC ---
+        let currentBooking = null;
+        function openBookingModal(listingId) {
+          // Check if client is registered
+          let clientStr = localStorage.getItem('clientProfile');
+          if (!clientStr) {
+            openClientRegisterModal(listingId);
+            return;
+          }
+          // Always reload from localStorage to ensure up-to-date
+          let stored = localStorage.getItem('ownerListings');
+          listings = stored ? JSON.parse(stored) : [];
+          const listing = listings.find(l => l.id === listingId);
+          if (!listing) return;
+          currentBooking = listing;
+          document.getElementById('modalTitle').textContent = `Book: ${listing.title}`;
+          document.getElementById('modalPrice').textContent = `Ksh ${listing.price} / night`;
+          document.getElementById('modalBg').style.display = 'flex';
+        }
+        // --- CLIENT REGISTRATION MODAL ---
+        function openClientRegisterModal(pendingBookingId) {
+          // Create modal if not present
+          let modal = document.getElementById('clientRegisterModalBg');
+          if (!modal) {
+            modal = document.createElement('div');
+            modal.className = 'modal-bg';
+            modal.id = 'clientRegisterModalBg';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+              <div class="modal">
+                <button class="modal-close" onclick="closeClientRegisterModal()">&times;</button>
+                <h3 style="color:var(--primary);margin-bottom:10px;">Register to Book</h3>
+                <form id="clientRegisterForm" onsubmit="submitClientRegister(event, ${pendingBookingId})">
+                  <label for="clientFirstName">First Name</label>
+                  <input type="text" id="clientFirstName" required>
+                  <label for="clientLastName">Last Name</label>
+                  <input type="text" id="clientLastName" required>
+                  <label for="clientEmail">Email</label>
+                  <input type="email" id="clientEmail" required>
+                  <label for="clientPhone">Phone Number</label>
+                  <input type="tel" id="clientPhone" required pattern="[0-9]{7,15}" placeholder="07XXXXXXXX">
+                  <label for="clientNationality">Nationality</label>
+                  <input type="text" id="clientNationality" required placeholder="e.g. Kenyan">
+                  <button type="submit" style="margin-top:10px;background:#003580;color:#fff;font-weight:700;border:none;border-radius:8px;padding:10px 0;font-size:1.08em;cursor:pointer;width:100%;">Register & Continue Booking</button>
+                </form>
+              </div>
+            `;
+            document.body.appendChild(modal);
+          } else {
+            modal.style.display = 'flex';
+          }
+        }
+
+        function closeClientRegisterModal() {
+          let modal = document.getElementById('clientRegisterModalBg');
+          if (modal) modal.style.display = 'none';
+        }
+
+        function submitClientRegister(e, pendingBookingId) {
+          e.preventDefault();
+          const firstName = document.getElementById('clientFirstName').value.trim();
+          const lastName = document.getElementById('clientLastName').value.trim();
+          const email = document.getElementById('clientEmail').value.trim();
+          const phone = document.getElementById('clientPhone').value.trim();
+          const nationality = document.getElementById('clientNationality').value.trim();
+          if (!firstName || !lastName || !email || !phone || !nationality) {
+            alert('All fields are required.');
+            return;
+          }
+          if (!isValidEmail(email)) {
+            alert('Please enter a valid email address.');
+            return;
+          }
+          if (!/^[0-9]{7,15}$/.test(phone)) {
+            alert('Please enter a valid phone number (7-15 digits).');
+            return;
+          }
+          // Store client profile
+          localStorage.setItem('clientProfile', JSON.stringify({firstName, lastName, email, phone, nationality}));
+          closeClientRegisterModal();
+          // Continue to booking modal
+          openBookingModal(pendingBookingId);
+        }
+        function closeBookingModal() {
+          document.getElementById('modalBg').style.display = 'none';
+          document.getElementById('bookingForm').reset();
+        }
+        function submitBooking(e) {
+          e.preventDefault();
+          if (!currentBooking) return;
+          closeBookingModal();
+          alert(`Booking confirmed for ${currentBooking.title}! (Demo only)`);
+          // Simulate owner alert (in real app, send email/SMS)
+          if (currentBooking.ownerName && currentBooking.ownerPic) {
+            // Try to get owner contact from profile (if stored)
+            let ownerEmail = currentBooking.ownerEmail || '';
+            let ownerPhone = currentBooking.ownerPhone || '';
+            // If not present, try to find in localStorage
+            if ((!ownerEmail || !ownerPhone) && localStorage.getItem('profile')) {
+              const profile = JSON.parse(localStorage.getItem('profile'));
+              if (profile.firstName + ' ' + profile.secondName === currentBooking.ownerName) {
+                ownerEmail = profile.email || '';
+                ownerPhone = profile.phone || '';
+              }
+            }
+            alert(`Owner (${currentBooking.ownerName}) is alerted: Property booked!\nEmail: ${ownerEmail}\nPhone: ${ownerPhone}`);
+          }
+        }
+
+        // Render listings on page load
+        window.addEventListener('DOMContentLoaded', () => renderListings());
+
+        // Search functionality for listings by city/location
+        function searchListings(e) {
+          if (e) e.preventDefault();
+          const city = document.getElementById('searchCity').value.trim().toLowerCase();
+          let stored = localStorage.getItem('ownerListings');
+          let allListings = stored ? JSON.parse(stored) : [];
+          let filtered = allListings.filter(l => l.city && l.city.toLowerCase().includes(city));
+          renderListings(filtered);
+        }
+      </script>
+      <div class="modal-bg" id="modalBg">
+        <div class="modal">
+          <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+          <h3 id="modalTitle" style="color:var(--primary);margin-bottom:10px;">Book Listing</h3>
+          <form id="bookingForm" onsubmit="submitBooking(event)">
+            <label for="modalName">Your Name</label>
+            <input type="text" id="modalName" required>
+            <label for="modalCheckin">Check-in</label>
+            <input type="date" id="modalCheckin" required>
+            <label for="modalCheckout">Check-out</label>
+            <input type="date" id="modalCheckout" required>
+            <label for="modalGuests">Guests</label>
+            <select id="modalGuests" required>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <div id="modalPrice" class="modal-price"></div>
+            <button type="submit">Confirm Booking</button>
+          </form>
+        </div>
+      </div>
+      <script>
+                                                                                    // Registration step logic
+                                                                                    function goToRegisterStep2() {
+                                                                                      // Validate step 1 fields
+                                                                                      const firstName = document.getElementById('registerFirstName').value.trim();
+                                                                                      const secondName = document.getElementById('registerSecondName').value.trim();
+                                                                                      const idNum = document.getElementById('registerId').value.trim();
+                                                                                      const dob = document.getElementById('registerDob').value;
+                                                                                      const email = document.getElementById('registerEmail').value.trim();
+                                                                                      const picInput = document.getElementById('registerPic');
+                                                                                      if (!firstName) {
+                                                                                        alert('First name is required.');
+                                                                                        document.getElementById('registerFirstName').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!secondName) {
+                                                                                        alert('Second name is required.');
+                                                                                        document.getElementById('registerSecondName').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!idNum || !/^[0-9]{6,}$/.test(idNum)) {
+                                                                                        alert('Valid ID number is required (at least 6 digits).');
+                                                                                        document.getElementById('registerId').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!dob) {
+                                                                                        alert('Date of birth is required.');
+                                                                                        document.getElementById('registerDob').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!email) {
+                                                                                        alert('Email is required.');
+                                                                                        document.getElementById('registerEmail').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!isValidEmail(email)) {
+                                                                                        alert('Please enter a valid email address.');
+                                                                                        document.getElementById('registerEmail').focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      if (!picInput.files || !picInput.files[0]) {
+                                                                                        alert('Profile picture is required.');
+                                                                                        picInput.focus();
+                                                                                        return;
+                                                                                      }
+                                                                                      document.getElementById('registerStep1').style.display = 'none';
+                                                                                      document.getElementById('registerStep2').style.display = 'block';
+                                                                                    }
+                                                                                    function backToRegisterStep1() {
+                                                                                      document.getElementById('registerStep2').style.display = 'none';
+                                                                                      document.getElementById('registerStep1').style.display = 'block';
+                                                                                    }
+                                                                                    // Reset registration steps on modal open/close
+                                                                                    const origOpenRegisterModal = openRegisterModal;
+                                                                                    openRegisterModal = function() {
+                                                                                      origOpenRegisterModal();
+                                                                                      document.getElementById('registerStep1').style.display = 'block';
+                                                                                      document.getElementById('registerStep2').style.display = 'none';
+                                                                                    }
+                                                                                    const origCloseRegisterModal = closeRegisterModal;
+                                                                                    closeRegisterModal = function() {
+                                                                                      origCloseRegisterModal();
+                                                                                      document.getElementById('registerStep1').style.display = 'block';
+                                                                                      document.getElementById('registerStep2').style.display = 'none';
+                                                                                    }
+                                                                            // Only allow listing if registered/signed in
+                                                                            function showOwnerPage() {
+                                                                              const profileStr = localStorage.getItem('profile');
+                                                                              if (!profileStr) {
+                                                                                alert('You must register or sign in to list your property.');
+                                                                                openRegisterModal();
+                                                                                return;
+                                                                              }
+                                                                              const profile = JSON.parse(profileStr);
+                                                                              document.getElementById('ownerProfileName').textContent = profile.name || '';
+                                                                              document.getElementById('ownerProfilePic').src = profile.pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(profile.name||'U') + '&background=febb02&color=003580&rounded=true&size=64';
+                                                                              document.querySelector('.main-content > section').style.display = 'none';
+                                                                              document.getElementById('ownerPage').style.display = 'block';
+                                                                              setTimeout(initOwnerMap, 100);
+                                                                            }
+                                                                    // Owner page navigation
+                                                                    function showOwnerPage() {
+                                                                      document.querySelector('.main-content > section').style.display = 'none';
+                                                                      document.getElementById('ownerPage').style.display = 'block';
+                                                                      setTimeout(initOwnerMap, 100);
+                                                                    }
+                                                                    function hideOwnerPage() {
+                                                                      document.getElementById('ownerPage').style.display = 'none';
+                                                                      document.querySelector('.main-content > section').style.display = 'flex';
+                                                                    }
+                                                                    // Owner image preview
+                                                                    function previewOwnerImage(e) {
+                                                                      const file = e.target.files[0];
+                                                                      const previewDiv = document.getElementById('ownerImagePreview');
+                                                                      const img = document.getElementById('ownerImageImg');
+                                                                      if (file) {
+                                                                        const reader = new FileReader();
+                                                                        reader.onload = function(ev) {
+                                                                          img.src = ev.target.result;
+                                                                          previewDiv.style.display = 'block';
+                                                                        };
+                                                                        reader.readAsDataURL(file);
+                                                                      } else {
+                                                                        img.src = '';
+                                                                        previewDiv.style.display = 'none';
+                                                                      }
+                                                                    }
+                                                                    // Mapbox for location
+                                                                    let ownerMap, ownerMarker;
+                                                                    function initOwnerMap() {
+                                                                      if (ownerMap) return;
+                                                                      mapboxgl.accessToken = 'pk.eyJ1IjoibWFwYm94dXNlciIsImEiOiJja2x2b2Z2b3YwM2JwMnBvN2Z6b2Z2b3YwIn0.2vQw1Qw1Qw1Qw1Qw1Qw1Qw'; // Demo/public token
+                                                                      ownerMap = new mapboxgl.Map({
+                                                                        container: 'ownerMap',
+                                                                        style: 'mapbox://styles/mapbox/streets-v11',
+                                                                        center: [36.8219, -1.2921],
+                                                                        zoom: 6
+                                                                      });
+                                                                      ownerMarker = new mapboxgl.Marker({draggable:true})
+                                                                        .setLngLat([36.8219, -1.2921])
+                                                                        .addTo(ownerMap);
+                                                                      document.getElementById('ownerLat').value = -1.2921;
+                                                                      document.getElementById('ownerLng').value = 36.8219;
+                                                                      ownerMarker.on('dragend', function() {
+                                                                        const lngLat = ownerMarker.getLngLat();
+                                                                        document.getElementById('ownerLat').value = lngLat.lat;
+                                                                        document.getElementById('ownerLng').value = lngLat.lng;
+                                                                      });
+                                                                    }
+                                                                    // Owner listing submit
+                                                                    function submitOwnerListing(e) {
+                                                                      e.preventDefault();
+                                                                      // Gather form data
+                                                                      const title = document.getElementById('ownerTitle').value.trim();
+                                                                      const desc = document.getElementById('ownerDesc').value.trim();
+                                                                      const imageInput = document.getElementById('ownerImage');
+                                                                      const image = document.getElementById('ownerImageImg').src;
+                                                                      const lat = document.getElementById('ownerLat').value;
+                                                                      const lng = document.getElementById('ownerLng').value;
+                                                                      // Get owner info from profile
+                                                                      const profileStr = localStorage.getItem('profile');
+                                                                      if (!profileStr) {
+                                                                        alert('You must be registered and signed in to list a property.');
+                                                                        return;
+                                                                      }
+                                                                      const profile = JSON.parse(profileStr);
+                                                                      const ownerName = (profile.firstName || '') + ' ' + (profile.secondName || '');
+                                                                      const ownerPic = profile.pic || '';
+                                                                      // Price: ask for price or use a default
+                                                                      let price = 0;
+                                                                      let city = '';
+                                                                      // Try to extract city from title or ask user
+                                                                      city = prompt('Enter the city for this property:', '');
+                                                                      if (!city) {
+                                                                        alert('City is required.');
+                                                                        return;
+                                                                      }
+                                                                      price = parseInt(prompt('Enter price per night (Ksh):', '')); 
+                                                                      if (isNaN(price) || price <= 0) {
+                                                                        alert('Please enter a valid price.');
+                                                                        return;
+                                                                      }
+                                                                      // Payment method
+                                                                      const paymentMethod = document.getElementById('ownerPayment').value;
+                                                                      if (!paymentMethod) {
+                                                                        alert('Please select a payment method.');
+                                                                        return;
+                                                                      }
+                                                                      // Build listing object
+                                                                      let stored = localStorage.getItem('ownerListings');
+                                                                      let arr = stored ? JSON.parse(stored) : [];
+                                                                      // Generate unique id
+                                                                      let newId = Date.now();
+                                                                      arr.push({
+                                                                        id: newId,
+                                                                        title,
+                                                                        desc,
+                                                                        image,
+                                                                        lat,
+                                                                        lng,
+                                                                        city,
+                                                                        price,
+                                                                        paymentMethod,
+                                                                        ownerName,
+                                                                        ownerPic,
+                                                                        ownerEmail: profile.email || '',
+                                                                        ownerPhone: profile.phone || ''
+                                                                      });
+                                                                      localStorage.setItem('ownerListings', JSON.stringify(arr));
+                                                                      alert('Your property has been submitted!');
+                                                                      hideOwnerPage();
+                                                                      renderListings();
+                                                                    }
+                                                            // Email validation (RFC 5322 simple version)
+                                                            function isValidEmail(email) {
+                                                              return /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(email);
+                                                            }
+                                                            // Password strength and requirements
+                                                            function updatePasswordStrength() {
+                                                              const pw = document.getElementById('registerPassword').value;
+                                                              let score = 0;
+                                                              const len = pw.length >= 8;
+                                                              const upper = /[A-Z]/.test(pw);
+                                                              const lower = /[a-z]/.test(pw);
+                                                              const num = /[0-9]/.test(pw);
+                                                              const spec = /[^A-Za-z0-9]/.test(pw);
+                                                              if (len) score++;
+                                                              if (upper) score++;
+                                                              if (lower) score++;
+                                                              if (num) score++;
+                                                              if (spec) score++;
+                                                              // Update requirements color
+                                                              document.getElementById('pwLen').style.color = len ? '#27ae60' : '#888';
+                                                              document.getElementById('pwUpper').style.color = upper ? '#27ae60' : '#888';
+                                                              document.getElementById('pwLower').style.color = lower ? '#27ae60' : '#888';
+                                                              document.getElementById('pwNum').style.color = num ? '#27ae60' : '#888';
+                                                              document.getElementById('pwSpec').style.color = spec ? '#27ae60' : '#888';
+                                                              // Strength meter
+                                                              const strength = document.getElementById('registerPasswordStrength');
+                                                              if (score <= 2) { strength.textContent = 'Weak'; strength.className = 'password-strength weak'; }
+                                                              else if (score === 3 || score === 4) { strength.textContent = 'Medium'; strength.className = 'password-strength medium'; }
+                                                              else if (score === 5) { strength.textContent = 'Strong'; strength.className = 'password-strength strong'; }
+                                                              else { strength.textContent = ''; strength.className = 'password-strength'; }
+                                                            }
+                                                            // Show/hide password
+                                                            function togglePassword(inputId, btn) {
+                                                              const input = document.getElementById(inputId);
+                                                              if (input.type === 'password') {
+                                                                input.type = 'text';
+                                                                btn.innerHTML = '&#128064;';
+                                                              } else {
+                                                                input.type = 'password';
+                                                                btn.innerHTML = '&#128065;';
+                                                              }
+                                                            }
+                                                    // Profile UI logic
+                                                    function showProfileUI(profile) {
+                                                      document.getElementById('authBtns').style.display = 'none';
+                                                      document.getElementById('profileBox').style.display = 'flex';
+                                                      document.getElementById('profileName').textContent = profile.name || '';
+                                                      document.getElementById('profilePic').src = profile.pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(profile.name||'U') + '&background=febb02&color=003580&rounded=true&size=64';
+                                                    }
+                                                    function hideProfileUI() {
+                                                      document.getElementById('authBtns').style.display = 'flex';
+                                                      document.getElementById('profileBox').style.display = 'none';
+                                                      document.getElementById('profileDropdown').style.display = 'none';
+                                                    }
+                                                    function toggleProfileDropdown() {
+                                                      const dd = document.getElementById('profileDropdown');
+                                                      dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+                                                    }
+                                                    window.addEventListener('click', function(e) {
+                                                      if (!e.target.closest('#profileBox')) {
+                                                        document.getElementById('profileDropdown').style.display = 'none';
+                                                      }
+                                                    });
+                                                    function signOut() {
+                                                      localStorage.removeItem('profile');
+                                                      hideProfileUI();
+                                                    }
+                                            // Profile picture preview logic
+                                            function previewProfilePic(e) {
+                                              const file = e.target.files[0];
+                                              const previewDiv = document.getElementById('registerPicPreview');
+                                              const img = document.getElementById('registerPicImg');
+                                              if (file) {
+                                                const reader = new FileReader();
+                                                reader.onload = function(ev) {
+                                                  img.src = ev.target.result;
+                                                  previewDiv.style.display = 'block';
+                                                };
+                                                reader.readAsDataURL(file);
+                                              } else {
+                                                img.src = '';
+                                                previewDiv.style.display = 'none';
+                                              }
+                                            }
+                                    // Modal switch logic
+                                    function switchToSignIn() {
+                                      closeRegisterModal();
+                                      setTimeout(openSignInModal, 120);
+                                    }
+                                    function switchToRegister() {
+                                      closeSignInModal();
+                                      setTimeout(openRegisterModal, 120);
+                                    }
+                            // Register modal logic
+                            function openRegisterModal() {
+                              document.getElementById('registerModalBg').style.display = 'flex';
+                            }
+                            function closeRegisterModal() {
+                              document.getElementById('registerModalBg').style.display = 'none';
+                            }
+                            function submitRegister(e) {
+                              e.preventDefault();
+                              // Gather all personal details
+                              const firstName = document.getElementById('registerFirstName').value.trim();
+                              const secondName = document.getElementById('registerSecondName').value.trim();
+                              const idNum = document.getElementById('registerId').value.trim();
+                              const dob = document.getElementById('registerDob').value;
+                              const email = document.getElementById('registerEmail').value.trim();
+                              const phone = document.getElementById('registerPhone').value.trim();
+                              const password = document.getElementById('registerPassword').value;
+                              const picInput = document.getElementById('registerPic');
+                              let picData = '';
+                              // All fields required
+                              if (!firstName) {
+                                alert('First name is required.');
+                                document.getElementById('registerFirstName').focus();
+                                return;
+                              }
+                              if (!secondName) {
+                                alert('Second name is required.');
+                                document.getElementById('registerSecondName').focus();
+                                return;
+                              }
+                              if (!idNum || !/^[0-9]{6,}$/.test(idNum)) {
+                                alert('Valid ID number is required (at least 6 digits).');
+                                document.getElementById('registerId').focus();
+                                return;
+                              }
+                              if (!dob) {
+                                alert('Date of birth is required.');
+                                document.getElementById('registerDob').focus();
+                                return;
+                              }
+                              if (!email) {
+                                alert('Email is required.');
+                                document.getElementById('registerEmail').focus();
+                                return;
+                              }
+                              if (!isValidEmail(email)) {
+                                alert('Please enter a valid email address.');
+                                document.getElementById('registerEmail').focus();
+                                return;
+                              }
+                              if (!phone || !/^[0-9]{7,15}$/.test(phone)) {
+                                alert('Please enter a valid phone number (7-15 digits).');
+                                document.getElementById('registerPhone').focus();
+                                return;
+                              }
+                              if (!password) {
+                                alert('Password is required.');
+                                document.getElementById('registerPassword').focus();
+                                return;
+                              }
+                              if (!picInput.files || !picInput.files[0]) {
+                                alert('Profile picture is required.');
+                                picInput.focus();
+                                return;
+                              }
+                              // Password requirements
+                              const len = password.length >= 8;
+                              const upper = /[A-Z]/.test(password);
+                              const lower = /[a-z]/.test(password);
+                              const num = /[0-9]/.test(password);
+                              const spec = /[^A-Za-z0-9]/.test(password);
+                              if (!(len && upper && lower && num && spec)) {
+                                alert('Password must be at least 8 characters and include uppercase, lowercase, number, and special character.');
+                                document.getElementById('registerPassword').focus();
+                                return;
+                              }
+                              picData = document.getElementById('registerPicImg').src;
+                              // Email verification step
+                              const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+                              // Simulate sending email (in real app, send via backend)
+                              alert('A verification code has been sent to your email (demo: ' + verificationCode + '). Please enter it to complete registration.');
+                              let userCode = prompt('Enter the 6-digit verification code sent to your email:');
+                              if (userCode !== verificationCode) {
+                                alert('Incorrect verification code. Registration cancelled.');
+                                return;
+                              }
+                              // Store profile (demo only)
+                              const profile = {firstName, secondName, idNum, dob, email, phone, pic: picData};
+                              localStorage.setItem('profile', JSON.stringify(profile));
+                              closeRegisterModal();
+                              document.getElementById('registerForm').reset();
+                              document.getElementById('registerPicPreview').style.display = 'none';
+                              // Show welcome modal with profile pic
+                              showWelcomeModal(firstName + ' ' + secondName, picData);
+                                    // Welcome modal logic
+                                    function showWelcomeModal(name, pic) {
+                                      document.getElementById('welcomeTitle').textContent = `Welcome, ${name}!`;
+                                      document.getElementById('welcomeMsg').textContent = 'Your account has been created.';
+                                      document.getElementById('welcomePic').src = pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name||'U') + '&background=febb02&color=003580&rounded=true&size=64';
+                                      document.getElementById('welcomeModalBg').style.display = 'flex';
+                                    }
+                                    function closeWelcomeModal() {
+                                      document.getElementById('welcomeModalBg').style.display = 'none';
+                                    }
+                            }
+
+                            // Sign in modal logic
+                            function openSignInModal() {
+                              document.getElementById('signInModalBg').style.display = 'flex';
+                            }
+                            function closeSignInModal() {
+                              document.getElementById('signInModalBg').style.display = 'none';
+                            }
+                            function submitSignIn(e) {
+                              e.preventDefault();
+                              const email = document.getElementById('signInEmail').value.trim();
+                              const password = document.getElementById('signInPassword').value;
+                              if (!isValidEmail(email)) {
+                                alert('Please enter a valid email address.');
+                                document.getElementById('signInEmail').focus();
+                                return;
+                              }
+                              if (!password || password.length < 8) {
+                                alert('Password must be at least 8 characters.');
+                                document.getElementById('signInPassword').focus();
+                                return;
+                              }
+                              closeSignInModal();
+                              alert(`Welcome back! You are now signed in.`);
+                              document.getElementById('signInForm').reset();
+                            }
+                    // Tab navigation logic
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                      link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                        this.classList.add('active');
+                        const tab = this.getAttribute('data-tab');
+                        document.querySelectorAll('.tab-section').forEach(sec => sec.style.display = 'none');
+                        document.getElementById('tab-' + tab).style.display = 'block';
+                      });
+                    });
+            // Cover page logic
+            function hideCoverPage() {
+              const cover = document.getElementById('coverPage');
+              cover.style.opacity = 0;
+              setTimeout(() => { cover.style.display = 'none'; }, 700);
+            }
+            function coverSearch(e) {
+              e.preventDefault();
+              document.getElementById('searchCity').value = document.getElementById('coverCity').value;
+              document.getElementById('searchCheckin').value = document.getElementById('coverCheckin').value;
+              document.getElementById('searchCheckout').value = document.getElementById('coverCheckout').value;
+              document.getElementById('searchGuests').value = document.getElementById('coverGuests').value;
+              hideCoverPage();
+              setTimeout(() => {
+                searchListings();
+                document.getElementById('searchCity').focus();
+              }, 800);
+            }
+        // Demo data
+        // Show cover page on load
+        window.addEventListener('DOMContentLoaded',()=>{
+          document.getElementById('coverPage').style.opacity = 1;
+          document.getElementById('coverPage').style.display = 'flex';
+        });
+      </script>
+    </body>
+    </html>
+  };
